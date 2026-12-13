@@ -9,7 +9,7 @@ Implements `product-requirement.md` (E-*, M-*) under the owner decisions in `amb
 | Language | TypeScript 5, `strict: true` | E-2 |
 | Runtime | Node.js ≥ 18 (`engines.node: ">=18"`); compile target ES2022, ES modules. Development runs on Node 26. | A-15: grader must run on Node 18. No API newer than Node 18; AC-65 replays the transcript under Node 18. |
 | Runtime dependencies | none | Only `node:readline` and `node:process` are needed. Smaller supply chain (SEC-6). |
-| Dev dependencies | `typescript`, `@types/node`, `vitest@^3` (supports Node 18) | build and tests |
+| Dev dependencies | `typescript@~5.9`, `@types/node@~18.19` (rejects APIs newer than Node 18), `vitest@~3.2`, `vite@~6.4` | build and tests. `vite` is pinned because Vitest 3 otherwise resolves Vite 7, which requires Node ≥ 20.19 (seen as `EBADENGINE` in the Node 18 CI job). |
 | Lockfile | `package-lock.json` committed; `start.sh` uses `npm ci` | reproducible install |
 | Lint / format | `tsc --noEmit` as the type gate; Prettier optional | keep toolchain small |
 
