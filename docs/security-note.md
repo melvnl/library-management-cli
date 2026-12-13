@@ -22,7 +22,7 @@ Scope: a single-process, in-memory CLI started by `start.sh` on the grader's mac
 | SEC-5 | Data leaking between runs (S1-3). | No `fs` writes in `src/`. State lives only in the `Library` instance created in `main.ts`. | AC-60, AC-64 |
 | SEC-6 | Supply chain during `start.sh`: `npm ci` runs install scripts from dev dependencies on the grader's machine. | Zero runtime dependencies; three dev dependencies (`typescript`, `@types/node`, `vitest`); lockfile committed; `npm ci` (never `npm install`) so the lockfile is not rewritten. `start.sh` runs `npm ci --ignore-scripts`: verified in T1 that `tsc` and Vitest work without esbuild's postinstall. | T1 check |
 | SEC-7 | Code execution from input. | No `eval`, `Function`, `child_process` or shell in `src/`. Input is only split and compared. | code review |
-| SEC-8 | Confidentiality: S1-9 forbids publishing the brief. A public GitHub repo with the PDF breaches it. | Add the PDF to `.gitignore` before the first commit. `docs/` paraphrases and quotes S1 (the S1-6 transcript fixture is a verbatim copy). **Owner decision needed:** submit via private repo shared with KMPlus, or .zip, or a public repo without `docs/` and the fixture. | pre-submission check |
+| SEC-8 | Confidentiality: S1-9 forbids publishing the brief. A public GitHub repo with the PDF breaches it. | Add the PDF to `.gitignore` before the first commit. `docs/` paraphrases and quotes S1 (the S1-6 transcript fixture is a verbatim copy). **Owner decision (2026-12-13):** submit via the public GitHub repo, including `docs/` and the fixture. | pre-submission check |
 | SEC-9 | Denial of service via huge input line. | Lines over 100 characters of argument are rejected before any lookup; readline buffers one line at a time. Process is single-user, so no further limits. | AC-56 |
 
 ## 3. Not applicable
@@ -35,4 +35,4 @@ Secrets management, transport security, persistence encryption, logging of perso
 - [ ] `grep -rnE "eval\(|new Function|child_process|writeFile|appendFile" src/` returns nothing.
 - [ ] `npm ls --omit=dev` shows no packages.
 - [ ] `package-lock.json` committed; `npm audit --omit=dev` clean.
-- [ ] SEC-8 submission channel decided and recorded in `ambigous.md` section 4.
+- [x] SEC-8 submission channel decided and recorded in `ambigous.md` section 4: public GitHub repo.

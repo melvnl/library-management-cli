@@ -56,7 +56,7 @@ Used only where S1 gives no wording. Style follows S1: `Sorry, ...` for refusals
 
 ## 4. Owner decisions
 
-Decided by the candidate on 2026-12-13. "Same" means the decision is the recommendation.
+Decided by the candidate on 2026-12-13. "Same" means the decision is the recommendation. SEC-* rows are decisions on `security-note.md` findings.
 
 | Issue | Recommendation | Decision |
 |---|---|---|
@@ -75,7 +75,7 @@ Decided by the candidate on 2026-12-13. "Same" means the decision is the recomme
 | A-12 | Reject `waitlist` on an available book | **Changed.** The user borrows the book immediately and P-06 prints `"{title}" is available, so you borrowed it right away.` Safe because an available book always has an empty waitlist (INV-3), so no one is skipped. |
 | A-13 | Reject duplicate queue entry (P-07) and queueing for a held book (P-05) | Same |
 | A-14 | `borrow` of a book you hold prints P-05 | Same |
-| A-15 | Compile to ES2022, Node 18 APIs only | **Refined.** Development runs on Node 26; the grader must be able to run on Node ≥ 18. `engines.node` is `>=18`, and the spec transcript is replayed under Node 18 (AC-65). |
+| A-15 | Compile to ES2022, Node 18 APIs only | **Refined.** Development runs on Node 26; the grader must be able to run on Node ≥ 18. `engines.node` is `>=18`, and CI runs the full suite on Node 18, 20, 22, 24 and 26 (AC-65). |
 | A-16 | Status rows in catalog order | Same |
 | A-17 | One M-15 line per claimed book, catalog order, then status block | Same |
 | A-18 | P-09 for unknown commands, P-10 for usage errors | Same |
@@ -83,6 +83,7 @@ Decided by the candidate on 2026-12-13. "Same" means the decision is the recomme
 | A-20 | Trim; 1-100 characters; reject control and format characters (P-12) | Same |
 | A-21 | `start.sh` sends install/build output to stderr, stdin from `/dev/null` | Same |
 | A-22 | TTY prompt is always `$ ` | Same |
+| SEC-8 | Make the GitHub repo private before pushing, since `docs/` and `test/fixtures/spec-transcript.txt` quote S1 | **Changed.** Pushed to the public repo `github.com/melvnl/library-management-cli` as-is on 2026-12-13. The S1 PDF stays untracked (`.gitignore`). |
 
 ## 5. Next step
 
