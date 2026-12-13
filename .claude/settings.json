@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "spec-driven-engineering@melvin-skills": true,
+    "engineering-guardrails@melvin-skills": true,
+    "backend-engineering@melvin-skills": true
+  }
+}
