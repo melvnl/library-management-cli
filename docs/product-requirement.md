@@ -7,7 +7,7 @@
 | Analyzed | 2026-12-13, with the `prd-analysis` skill |
 | Status | Extracted. All ambiguities decided 2026-12-13 (`ambigous.md` section 4); those decisions are binding. |
 
-This file states what S1 says, plus the command syntax decided in A-5 (section 7). Every other rule S1 does not state is in `ambigous.md`.
+This file states what S1 says, plus the command syntax decided in A-5 (section 7) and the `exit` command decided in A-19 (not in S1). Every other rule S1 does not state is in `ambigous.md`.
 
 ## 1. Inventory
 
@@ -73,7 +73,7 @@ An FR says a command exists; a BR says what rule governs it. Statements S1 does 
 
 | Actor | Capabilities |
 |---|---|
-| Anonymous (logged out) | `login` only; every other command prints P-01 (A-6) |
+| Anonymous (logged out) | `login` and `exit`; every other command prints P-01 (A-6, A-19) |
 | Member (any logged-in name except `admin`) | `list`, `borrow`, `return`, `waitlist`, `status`, `logout` |
 | Admin (exactly `admin`, A-10) | everything a member can do, plus `add` (A-9) |
 
@@ -105,7 +105,7 @@ An FR says a command exists; a BR says what rule governs it. Statements S1 does 
 | M-02 | `You have access to library management.` | login as `admin` |
 | M-03 | `No books are registered` | `list` with empty catalog |
 | M-04 | `Book "{title}" has been added to the library.` | `add` success |
-| M-05 | `Goodbye, {name}!` | `logout` |
+| M-05 | `Goodbye, {name}!` | `logout`; `exit` while logged in (A-19) |
 | M-06 | `You don't have any books borrowed yet.` | status block, no borrowed books |
 | M-07 | `{i}. {title} (available)` / `{i}. {title} (borrowed)` | `list` row, i from 1 in catalog order |
 | M-08 | `You borrowed "{title}".` | `borrow` success |

@@ -110,6 +110,9 @@ Method: U = unit, I = integration, E = e2e. Each AC is one Vitest `it` named wit
 | AC-62 | stdin closes mid-session, user logged in | — | exit code 0, no extra output | A-19 | E |
 | AC-63 | `./start.sh` run | install and build happen | stdout contains only app output | A-21 | E |
 | AC-64 | the project directory after a full run | list files | no new data files outside `node_modules/` and `dist/` | E-3, SEC-5 | E |
+| AC-68 | David logged in | `exit` | `Goodbye, David!`; the handler reports exit requested | A-19 | U |
+| AC-69 | logged out | `exit` | no output; exit requested | A-19 | U |
+| AC-70 | piped `login David`, `exit`, `login Emma` | app runs | stdout ends with `Goodbye, David!`; `login Emma` is not executed; exit code 0 | A-19 | I, E |
 | AC-65 | Node 18 runtime | T-E2E-1 replay against `node dist/main.js` | output equals `expected`. Runs in the CI matrix (Node 18, 20, 22, 24, 26) and locally with `npx --yes -p node@18 -- node dist/main.js` | A-15 | E |
 
 ## 5. Invariant tests (T-INV)
@@ -126,11 +129,11 @@ Method: U = unit, I = integration, E = e2e. Each AC is one Vitest `it` named wit
 | 4 Queue management (FIFO) | AC-30…AC-41 |
 | 5 Data consistency | T-INV, AC-12, AC-31 |
 | 6 Edge cases and error handling | AC-4…AC-7, AC-15…AC-17, AC-19, AC-20, AC-50…AC-59, AC-66, AC-67 |
-| 7 Session and data isolation | AC-60…AC-65 |
+| 7 Session and data isolation | AC-60…AC-65, AC-68…AC-70 |
 | 8 Code structure | not tested; reviewed against `engineering-plan.md` section 2 |
 | 9 Testing | this plan |
 
 ## 7. Not automated
 
-- TTY prompt appearance (A-22): checked by hand with `./start.sh` in a terminal, since Vitest has no TTY.
+- TTY prompt appearance (A-22), and `exit` and Ctrl+D ending the process when stdin is a TTY (A-19): checked with `script -q /dev/null node dist/main.js`, since Vitest has no TTY.
 - Running `start.sh` in the grader's image (Java + Node + Dart): not available. AC-65 covers the Node 18 minimum.

@@ -79,7 +79,7 @@ Decided by the candidate on 2026-12-13. "Same" means the decision is the recomme
 | A-16 | Status rows in catalog order | Same |
 | A-17 | One M-15 line per claimed book, catalog order, then status block | Same |
 | A-18 | P-09 for unknown commands, P-10 for usage errors | Same |
-| A-19 | End of input exits with code 0, no `exit` command | Same |
+| A-19 | End of input exits with code 0, no `exit` command | **Changed (2026-12-13, after T9).** Keep end of input, and add an `exit` command for terminal users. `exit` works logged in or out, the one exception to A-6. Logged in: prints the logout farewell M-05 `Goodbye, {name}!`, then exits. Logged out: exits silently. Exit code 0 in both cases; input after `exit` is not read. `exit <anything>` → P-10 `Usage: exit`. No new message. |
 | A-20 | Trim; 1-100 characters; reject control and format characters (P-12) | Same |
 | A-21 | `start.sh` sends install/build output to stderr, stdin from `/dev/null` | Same |
 | A-22 | TTY prompt is always `$ ` | Same |

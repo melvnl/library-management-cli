@@ -22,9 +22,9 @@ README.md                     structure, command syntax (A-5), design decisions 
 src/
   main.ts                     wires stdin/stdout to the REPL; nothing else
   cli/
-    repl.ts                   reads lines, skips blank and `#` lines (A-2), prints TTY-only prompt (A-1), writes output
+    repl.ts                   reads lines, skips blank and `#` lines (A-2), prints TTY-only prompt (A-1), writes output; stops after `exit` and destroys stdin so a TTY does not keep the process alive
     parser.ts                 line → Command | ParseError (outer-quote rule A-5, validation A-20)
-    commands.ts               Command union: login | logout | add | list | borrow | return | waitlist | status
+    commands.ts               Command union: login | logout | add | list | borrow | return | waitlist | status | exit (A-19)
     command-handler.ts        input line → parse → Library call → output lines; holds the logged-in user and the auth checks (A-6, A-7, E-6)
     messages.ts               every output string (M-*, P-*) as a function; the only place text lives
   domain/

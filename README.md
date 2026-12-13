@@ -10,7 +10,7 @@ An interactive command-line library: users log in by name, borrow and return boo
 ./start.sh
 ```
 
-`start.sh` installs dev dependencies (`npm ci`), compiles TypeScript to `dist/`, and starts the app. Install and build output go to stderr, so stdout carries only the app's output. Requires Node.js 18 or later with npm. Exit with Ctrl+D, or at the end of piped input.
+`start.sh` installs dev dependencies (`npm ci`), compiles TypeScript to `dist/`, and starts the app. Install and build output go to stderr, so stdout carries only the app's output. Requires Node.js 18 or later with npm. Leave with `exit`, Ctrl+D, or at the end of piped input.
 
 ```
 $ login admin
@@ -41,6 +41,7 @@ $ list
 | `return "<book_name>"` | logged in | Returns a book you borrowed. If others are waiting, it goes to waitlist position 1 instead of becoming available. |
 | `waitlist "<book_name>"` | logged in | Joins the queue for a borrowed book and prints your position. If the book is available, you borrow it right away. |
 | `status` | logged in | Shows your borrowed books and waitlist positions. |
+| `exit` | anyone | Ends the program. If you are logged in, prints `Goodbye, <name>!` first. |
 
 ### Argument syntax
 
@@ -62,7 +63,8 @@ The brief leaves some behavior open. Each case was decided before implementation
 - **Output matches the brief byte for byte**, including the three messages without a final period (`No books are registered`, `You got the book "…" from your waitlist`, `Sorry, you didn't borrow "…"`).
 - **A waitlisted book is handed over at the next login.** The returned book is `reserved` for position 1, `list` shows it as `borrowed`, and the remaining positions move up. At that user's next login, `You got the book "…" from your waitlist` replaces the `Hello` line, as in the brief.
 - **The prompt `$ ` appears only in a terminal.** When input is piped, the app writes output lines only and skips blank lines and `#` lines, so the brief's transcript can be replayed as-is.
-- **Every command except `login` requires a login.** `login` while logged in is refused; log out first.
+- **Every command except `login` and `exit` requires a login.** `login` while logged in is refused; log out first.
+- **`exit` is an addition to the brief's commands**, for leaving a terminal session. It ends the program with code 0, saying `Goodbye, <name>!` if someone is logged in; anything typed after it is ignored.
 - **`admin` is a regular user who can also `add`.** The brief restricts only `add`, so admin can borrow too. Only the exact name `admin` is admin.
 - **Duplicate actions are refused with a message and change nothing:** adding an existing title, borrowing a book you hold, joining a queue twice, or queueing for your own book.
 
@@ -100,7 +102,7 @@ User-supplied names are keys in `Map` and `Set`, never in plain objects, so a us
 ## Tests
 
 ```bash
-npm test             # builds, then runs all 117 tests
+npm test             # builds, then runs all 123 tests
 npm run test:unit    # unit tests only
 npm run typecheck    # tsc --noEmit over src and test
 ```
