@@ -7,8 +7,13 @@ import { parseCommand } from "./parser.js";
 // Turns one input line into output lines. Owns the session: who is logged in, and what they may do.
 export class CommandHandler {
   private currentUser: UserName | undefined;
+  private exitWasRequested = false;
 
   constructor(private readonly library: Library) {}
+
+  get exitRequested(): boolean {
+    return this.exitWasRequested;
+  }
 
   execute(line: string): string[] {
     const parsed = parseCommand(line);
@@ -27,6 +32,9 @@ export class CommandHandler {
   private run(command: Command): string[] {
     if (command.name === "login") {
       return this.login(command.userName);
+    }
+    if (command.name === "exit") {
+      return this.exit();
     }
     const user = this.currentUser;
     if (user === undefined) {
@@ -52,6 +60,14 @@ export class CommandHandler {
       case "status":
         return messages.statusBlock(this.library.statusOf(user));
     }
+  }
+
+  // A-19: exit works logged in or out; a logged-in user gets the logout farewell first.
+  private exit(): string[] {
+    const user = this.currentUser;
+    this.currentUser = undefined;
+    this.exitWasRequested = true;
+    return user === undefined ? [] : [messages.farewell(user)];
   }
 
   private login(name: UserName): string[] {

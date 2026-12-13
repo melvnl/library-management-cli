@@ -11,6 +11,7 @@ describe("parseCommand", () => {
     ['return "1984"', { name: "return", title: "1984" }],
     ['waitlist "1984"', { name: "waitlist", title: "1984" }],
     ["status", { name: "status" }],
+    ["exit", { name: "exit" }],
   ])("parses %s", (line, command) => {
     expect(parseCommand(line)).toEqual({ kind: "command", command });
   });
@@ -51,7 +52,7 @@ describe("parseCommand", () => {
     },
   );
 
-  it.each(["list extra", "status now", "logout David"])("AC-54: %j takes no argument", (line) => {
+  it.each(["list extra", "status now", "logout David", "exit now"])("AC-54: %j takes no argument", (line) => {
     expect(parseCommand(line)).toMatchObject({ kind: "usage" });
   });
 

@@ -19,6 +19,7 @@ const USAGE: Record<CommandName, string> = {
   return: 'return "<book_name>"',
   waitlist: 'waitlist "<book_name>"',
   status: "status",
+  exit: "exit",
 };
 
 export const greeting = (name: string): string => `Hello, ${name}!`;

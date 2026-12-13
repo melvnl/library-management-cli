@@ -36,6 +36,10 @@ describe("S1-6 spec transcript", () => {
     expect(await replay("login David\n")).toBe("Hello, David!\nYou don't have any books borrowed yet.\n");
   });
 
+  it("AC-70: input after exit is not executed", async () => {
+    expect(await replay("login David\nexit\nstatus\nlogin Emma\n")).toBe("Hello, David!\nYou don't have any books borrowed yet.\nGoodbye, David!\n");
+  });
+
   it("handles Windows line endings and a last line without a newline", async () => {
     expect(await replay("login David\r\nstatus")).toBe(
       "Hello, David!\nYou don't have any books borrowed yet.\nYou don't have any books borrowed yet.\n",

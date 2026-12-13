@@ -26,8 +26,13 @@ export async function runRepl({ input, output, handler, interactive }: ReplOptio
     if (isCommandLine(line)) {
       output.write(handler.execute(line).map((outputLine) => `${outputLine}\n`).join(""));
     }
+    if (handler.exitRequested) {
+      break;
+    }
     promptIf(interactive, lines);
   }
+  // Closing readline only pauses a TTY stdin, which keeps the process alive after `exit`.
+  input.destroy();
 }
 
 // A-2: blank lines and "#" section markers from the S1-6 transcript are skipped silently.

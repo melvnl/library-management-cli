@@ -6,7 +6,8 @@ export type Command =
   | { name: "borrow"; title: string }
   | { name: "return"; title: string }
   | { name: "waitlist"; title: string }
-  | { name: "status" };
+  | { name: "status" }
+  | { name: "exit" };
 
 export type CommandName = Command["name"];
 

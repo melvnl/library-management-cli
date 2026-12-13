@@ -26,6 +26,13 @@ describe("built app", () => {
     expect(result.status).toBe(0);
   });
 
+  it("AC-70: exit ends the process with code 0 while input remains", () => {
+    const result = runBuiltApp("login David\nexit\nlogin Emma\n");
+
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe("Hello, David!\nYou don't have any books borrowed yet.\nGoodbye, David!\n");
+  });
+
   it("AC-62: stdin closing while a user is logged in exits 0 with no extra output", () => {
     const result = runBuiltApp("login David\n");
 

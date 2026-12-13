@@ -6,7 +6,7 @@ const QUOTE = '"';
 // SEC-3: control and format characters could drive the terminal when the argument is echoed back.
 const CONTROL_OR_FORMAT_CHARACTER = /[\p{Cc}\p{Cf}]/u;
 
-const COMMANDS_WITHOUT_ARGUMENT = ["logout", "list", "status"] as const;
+const COMMANDS_WITHOUT_ARGUMENT = ["logout", "list", "status", "exit"] as const;
 const COMMANDS_WITH_ARGUMENT = ["login", "add", "borrow", "return", "waitlist"] as const;
 
 type ArgumentResult = { kind: "argument"; value: string } | { kind: "usage" } | { kind: "invalidArgument" };

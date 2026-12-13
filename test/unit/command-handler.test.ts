@@ -220,6 +220,20 @@ describe("CommandHandler", () => {
     });
   });
 
+  describe("exit", () => {
+    it("AC-68: exit while logged in says goodbye and requests exit", () => {
+      run("login David");
+      expect(handler.exitRequested).toBe(false);
+      expect(run("exit")).toEqual(["Goodbye, David!"]);
+      expect(handler.exitRequested).toBe(true);
+    });
+
+    it("AC-69: exit while logged out prints nothing and requests exit", () => {
+      expect(run("exit")).toEqual([]);
+      expect(handler.exitRequested).toBe(true);
+    });
+  });
+
   describe("input errors", () => {
     beforeEach(() => {
       run("login admin");
