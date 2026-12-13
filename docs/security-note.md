@@ -24,6 +24,7 @@ Scope: a single-process, in-memory CLI started by `start.sh` on the grader's mac
 | SEC-7 | Code execution from input. | No `eval`, `Function`, `child_process` or shell in `src/`. Input is only split and compared. | code review |
 | SEC-8 | Confidentiality: S1-9 forbids publishing the brief. A public GitHub repo with the PDF breaches it. | Add the PDF to `.gitignore` before the first commit. `docs/` paraphrases and quotes S1 (the S1-6 transcript fixture is a verbatim copy). **Owner decision (2026-12-13):** submit via the public GitHub repo, including `docs/` and the fixture. | pre-submission check |
 | SEC-9 | Denial of service via huge input line. | Lines over 100 characters of argument are rejected before any lookup; readline buffers one line at a time. Process is single-user, so no further limits. | AC-56 |
+| SEC-10 | `npm audit` (2026-12-13): 2 critical, 1 moderate advisories in dev dependencies `vitest@3.2.7`, `@vitest/mocker`, `tinypool` (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr: prototype pollution to RCE via worker options; GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8: mock path traversal and injection). Every patched Vitest requires Node ≥ 20 (4.1.12) or ≥ 22.12 (5.x). | Accepted (owner decision, `ambigous.md` section 4). The code is the test runner only: the app has no runtime dependencies, `start.sh` installs but never runs Vitest, and exploiting it requires attacker-controlled test configuration or mock registration. Keeping Vitest 3 keeps the suite running on Node 18, the grader's minimum (A-15). `npm audit --omit=dev` is clean. Revisit if the Node 18 minimum is dropped. | `npm audit --omit=dev` |
 
 ## 3. Not applicable
 
@@ -31,8 +32,11 @@ Secrets management, transport security, persistence encryption, logging of perso
 
 ## 4. Pre-submission checklist
 
-- [ ] `git ls-files` does not include the S1 PDF.
-- [ ] `grep -rnE "eval\(|new Function|child_process|writeFile|appendFile" src/` returns nothing.
-- [ ] `npm ls --omit=dev` shows no packages.
-- [ ] `package-lock.json` committed; `npm audit --omit=dev` clean.
+Last run 2026-12-13 on commit `dcbda64` (T10).
+
+- [x] `git ls-files` does not include the S1 PDF.
+- [x] `grep -rnE "eval\(|new Function|child_process|writeFile|appendFile" src/` returns nothing.
+- [x] `npm ls --omit=dev` shows no packages.
+- [x] `package-lock.json` committed; `npm audit --omit=dev` clean. Full `npm audit`: 3 dev-only advisories, accepted as SEC-10.
+- [x] Fresh `git clone` from GitHub: `start.sh` is executable; piping the S1-6 commands gives stdout byte-identical to the expected 54 lines (Node 26 and Node 18.20.8); a second run starts empty; no untracked files outside `node_modules/` and `dist/`.
 - [x] SEC-8 submission channel decided and recorded in `ambigous.md` section 4: public GitHub repo.

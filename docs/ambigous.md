@@ -84,6 +84,7 @@ Decided by the candidate on 2026-12-13. "Same" means the decision is the recomme
 | A-21 | `start.sh` sends install/build output to stderr, stdin from `/dev/null` | Same |
 | A-22 | TTY prompt is always `$ ` | Same |
 | SEC-8 | Make the GitHub repo private before pushing, since `docs/` and `test/fixtures/spec-transcript.txt` quote S1 | **Changed.** Pushed to the public repo `github.com/melvnl/library-management-cli` as-is on 2026-12-13. The S1 PDF stays untracked (`.gitignore`). |
+| SEC-10 | Keep Vitest 3 and accept its dev-only advisories, so tests keep running on Node 18 | Same (2026-12-13). |
 
 ## 5. Next step
 
