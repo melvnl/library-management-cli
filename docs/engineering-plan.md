@@ -116,7 +116,7 @@ line ─► repl (skip blank/#) ─► parser ─► Command ─► command-hand
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-npm ci --no-audit --no-fund --loglevel=error </dev/null 1>&2
+npm ci --ignore-scripts --no-audit --no-fund --loglevel=error </dev/null 1>&2
 npm run build --silent </dev/null 1>&2
 exec node dist/main.js
 ```

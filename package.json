@@ -1,0 +1,23 @@
+{
+  "name": "library-management-cli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive library management CLI: borrow, return, waitlists and session status",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "pretest": "npm run build --silent",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit"
+  },
+  "devDependencies": {
+    "@types/node": "~18.19.130",
+    "typescript": "~5.9.3",
+    "vitest": "~3.2.7"
+  }
+}
