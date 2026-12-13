@@ -5,9 +5,9 @@
 | Source (S1) | `Technical Test Library Management CLI - KMPlus Software Engineer 2026.pdf` (project root, not to be committed: see `security-note.md` SEC-8) |
 | Issued / deadline | 2026-12-11 / Monday 2026-12-14 14:00 WIB |
 | Analyzed | 2026-12-13, with the `prd-analysis` skill |
-| Status | Extracted. Open questions live in `ambigous.md`; decisions there override the recommendations in this file. |
+| Status | Extracted. All ambiguities decided 2026-12-13 (`ambigous.md` section 4); those decisions are binding. |
 
-This file states what S1 says. Anything S1 does not say is in `ambigous.md`, marked *Proposed*.
+This file states what S1 says, plus the command syntax decided in A-5 (section 7). Every other rule S1 does not state is in `ambigous.md`.
 
 ## 1. Inventory
 
@@ -73,9 +73,9 @@ An FR says a command exists; a BR says what rule governs it. Statements S1 does 
 
 | Actor | Capabilities |
 |---|---|
-| Anonymous (logged out) | `login` only (other commands: see `ambigous.md` A-6) |
+| Anonymous (logged out) | `login` only; every other command prints P-01 (A-6) |
 | Member (any logged-in name except `admin`) | `list`, `borrow`, `return`, `waitlist`, `status`, `logout` |
-| Admin (the name `admin`) | `add`, `list`, `logout`; circulation commands: see `ambigous.md` A-9 |
+| Admin (exactly `admin`, A-10) | everything a member can do, plus `add` (A-9) |
 
 **Entities**
 
@@ -144,3 +144,24 @@ The S1-6 transcript is the primary acceptance test. It is stored verbatim as `te
 | Compatibility | present | must run on the grader's Java/Node/Dart environment; Node version unknown (A-15) |
 | Internationalization | n.a. | English output fixed by S1-6 |
 | Accessibility | n.a. | plain text CLI |
+
+## 7. Command syntax (decision A-5)
+
+S1-6 writes book names in double quotes (`add "1984"`) and user names without (`login David`). That is the documented convention. The parser applies one rule to every argument:
+
+1. Take the text after the command word and trim whitespace.
+2. If it starts **and** ends with `"`, remove exactly that outer pair and trim again. Quotes inside stay literal.
+3. Otherwise use the text as typed.
+4. Empty result, or a leading `"` with no closing `"` → P-10. Control characters or more than 100 characters → P-12 (A-20).
+
+| Input | Argument |
+|---|---|
+| `add "The Great Gatsby"` | `The Great Gatsby` |
+| `add The Great Gatsby` | `The Great Gatsby` |
+| `add "The Book of "Why""` | `The Book of "Why"` |
+| `add "  Dune  "` | `Dune` |
+| `add "A" "B"` | `A" "B` (commands take one argument, so this is one literal title) |
+| `add "Why` | P-10 |
+| `login David` / `login "Mary Jane"` | `David` / `Mary Jane` |
+
+Output wraps titles in quotes (M-04: `Book "The Book of "Why"" has been added to the library.`), so a title copied from output, quotes included, can be typed back into `borrow`.

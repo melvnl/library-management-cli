@@ -1,13 +1,13 @@
 # Engineering Plan: Library Management CLI
 
-Implements `product-requirement.md` (E-*, M-*) under the recommendations in `ambigous.md` (A-*, P-*). If a decision in `ambigous.md` section 4 changes a recommendation, update this file in the same change.
+Implements `product-requirement.md` (E-*, M-*) under the owner decisions in `ambigous.md` section 4 (A-*, P-*). If a decision changes, update this file in the same change.
 
 ## 1. Stack
 
 | Concern | Choice | Reason |
 |---|---|---|
 | Language | TypeScript 5, `strict: true` | E-2 |
-| Runtime | Node.js ≥ 18; compile target ES2022, ES modules | A-15: grader's Node version unknown |
+| Runtime | Node.js ≥ 18 (`engines.node: ">=18"`); compile target ES2022, ES modules. Development runs on Node 26. | A-15: grader must run on Node 18. No API newer than Node 18; AC-65 replays the transcript under Node 18. |
 | Runtime dependencies | none | Only `node:readline` and `node:process` are needed. Smaller supply chain (SEC-6). |
 | Dev dependencies | `typescript`, `@types/node`, `vitest@^3` (supports Node 18) | build and tests |
 | Lockfile | `package-lock.json` committed; `start.sh` uses `npm ci` | reproducible install |
@@ -18,12 +18,12 @@ Implements `product-requirement.md` (E-*, M-*) under the recommendations in `amb
 ```
 start.sh                      install (stderr) → build (stderr) → exec node dist/main.js
 package.json  tsconfig.json  tsconfig.build.json  vitest.config.ts
-README.md                     structure, design decisions, assumptions (A-*), how to test (E-26)
+README.md                     structure, command syntax (A-5), design decisions (ambigous.md section 4), how to test (E-26)
 src/
   main.ts                     wires stdin/stdout to the REPL; nothing else
   cli/
     repl.ts                   reads lines, skips blank and `#` lines (A-2), prints TTY-only prompt (A-1), writes output
-    parser.ts                 line → Command | ParseError (quoting rules A-5, validation A-20)
+    parser.ts                 line → Command | ParseError (outer-quote rule A-5, validation A-20)
     commands.ts               Command union: login | logout | add | list | borrow | return | waitlist | status
     session.ts                logged-in user name or none
     command-handler.ts        Command + Session → Library call → output lines; owns auth checks (A-6, A-7, E-6)
@@ -71,8 +71,10 @@ class Library {
 | `listBooks()` | `{ title, available: boolean }[]`; `reserved` reports as not available (E-19) |
 | `borrow(name, title)` | `borrowed` \| `notRegistered` \| `alreadyHeldByYou` \| `notAvailable` |
 | `returnBook(name, title)` | `returned` \| `notRegistered` \| `notBorrowedByYou` |
-| `joinWaitlist(name, title)` | `joined(position)` \| `notRegistered` \| `alreadyHeldByYou` \| `available` \| `alreadyQueued(position)` |
+| `joinWaitlist(name, title)` | `joined(position)` \| `borrowedBecauseAvailable` \| `notRegistered` \| `alreadyHeldByYou` \| `alreadyQueued(position)` |
 | `statusOf(name)` | `{ borrowed: string[]; waitlists: { title, position }[] }` |
+
+`joinWaitlist` on an `available` book lends it to the caller, as `borrow` does (A-12). INV-3 guarantees its waitlist is empty, so nobody is skipped.
 
 `returnBook` on a book with a non-empty waitlist: `state = reserved(for waitlist.shift())`. The shift is what moves remaining positions up (E-18).
 
@@ -137,8 +139,8 @@ Each task is done test-first and ends with `npm test` green.
 | T5 | `cli/session.ts`, `cli/command-handler.ts` | E-6, E-20, A-3, A-6, A-7, A-9 | T-CMD green |
 | T6 | `cli/repl.ts`, `main.ts` | A-1, A-2, A-19, A-22 | T-REPL green |
 | T7 | Spec transcript fixture and replay tests | E-21 | T-SPEC (in-process and spawned) green |
-| T8 | E2E: `start.sh` run, fresh state across runs | E-3 | T-E2E green |
-| T9 | README: structure, design decisions, assumptions list (A-* applied), test commands | E-26 | reviewed |
+| T8 | E2E: `start.sh` run, fresh state across runs; `.github/workflows/ci.yml` running `npm test` on Node 18, 20, 22, 26 | E-3, A-15 | T-E2E green; AC-65 passes |
+| T9 | README: structure, command syntax (A-5), design decisions from `ambigous.md` section 4, test commands | E-26 | reviewed |
 | T10 | Submission: repo without the S1 PDF, executable bit on `start.sh`, final clean-clone run | E-27, E-28 | in a clean clone, `npm test` is green and T-E2E-1 passes against `./start.sh` |
 
 ## 8. Out of scope

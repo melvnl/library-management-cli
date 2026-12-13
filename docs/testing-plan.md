@@ -74,7 +74,7 @@ Method: U = unit, I = integration, E = e2e. Each AC is one Vitest `it` named wit
 | AC-30 | `1984` borrowed by David | Emma `waitlist "1984"`, then Fiona | positions 1 and 2 (M-12) | E-10, E-15 | U |
 | AC-31 | Emma at position 1 | Emma `waitlist "1984"` again | P-07 with position 1; queue length unchanged | A-13, INV-4 | U |
 | AC-32 | `1984` borrowed by David | David `waitlist "1984"` | P-05 | A-13, INV-5 | U |
-| AC-33 | `1984` available | Emma `waitlist "1984"` | P-06 | A-12, INV-3 | U |
+| AC-33 | `1984` available, waitlist empty | Emma `waitlist "1984"` | `"1984" is available, so you borrowed it right away.`; Emma holds `1984`; `list` shows `(borrowed)`; waitlist still empty | A-12, INV-3 | U |
 | AC-34 | queue [Emma, Fiona] on `1984` | David `return "1984"` | M-14; `list` shows `(borrowed)`; `1984` reserved for Emma; Fiona now position 1 | E-16, E-18, E-19 | U |
 | AC-35 | `1984` reserved for Emma | Fiona `borrow "1984"` | M-11 | E-16 | U |
 | AC-36 | `1984` reserved for Emma, who holds `Gatsby` | `login Emma` | first line `You got the book "1984" from your waitlist`, no `Hello` line, then `Your borrowed books:` `1. The Great Gatsby` `2. 1984` | E-17, A-3, A-16 | U |
@@ -90,14 +90,16 @@ Method: U = unit, I = integration, E = e2e. Each AC is one Vitest `it` named wit
 |---|---|---|---|---|---|
 | AC-50 | — | `add "The Great Gatsby"` / `add The Great Gatsby` | both parse to title `The Great Gatsby` | A-5 | U |
 | AC-51 | — | `login "Mary Jane"` | name `Mary Jane` | A-5 | U |
-| AC-52 | — | `borrow "1984` (unbalanced) / title with `"` inside | P-12 | A-5 | U |
+| AC-52 | — | `borrow "1984` (opening quote, no closing quote) | P-10 | A-5 | U |
 | AC-53 | — | `borrow`, `borrow ""`, `borrow    ` | P-10 | A-18, A-20 | U |
-| AC-54 | — | `list extra`, `borrow "a" "b"` | P-10 | A-18 | U |
+| AC-54 | — | `list extra`, `status now` | P-10 | A-18 | U |
 | AC-55 | — | `fly`, `LOGIN admin` | P-09 | A-10, A-18 | U |
 | AC-56 | — | name or title containing `\x1b` or other control character, or > 100 characters | P-12 | A-20, SEC-3 | U |
 | AC-57 | — | blank line, `   `, `# comment` | no output | A-2 | I |
 | AC-58 | — | `  login   David  ` | same as `login David` | A-20 | U |
 | AC-59 | — | user named `__proto__` logs in, borrows, logs out | behaves like any user; no other user affected | SEC-4 | U |
+| AC-66 | admin logged in | `add "The Book of "Why""` | `Book "The Book of "Why"" has been added to the library.`; `list` row `1. The Book of "Why" (available)`; `borrow "The Book of "Why""` and `borrow The Book of "Why"` both find it | A-5 | U |
+| AC-67 | — | `add "A" "B"`, `add "  Dune  "` | titles `A" "B` and `Dune` | A-5 | U |
 
 ### Runtime and isolation (S1-7.7)
 
@@ -108,6 +110,7 @@ Method: U = unit, I = integration, E = e2e. Each AC is one Vitest `it` named wit
 | AC-62 | stdin closes mid-session, user logged in | — | exit code 0, no extra output | A-19 | E |
 | AC-63 | `./start.sh` run | install and build happen | stdout contains only app output | A-21 | E |
 | AC-64 | the project directory after a full run | list files | no new data files outside `node_modules/` and `dist/` | E-3, SEC-5 | E |
+| AC-65 | Node 18 runtime | T-E2E-1 replay against `node dist/main.js` | output equals `expected`. Runs in the CI matrix (Node 18, 20, 22, 26) and locally with `npx --yes -p node@18 -- node dist/main.js` | A-15 | E |
 
 ## 5. Invariant tests (T-INV)
 
@@ -122,12 +125,12 @@ Method: U = unit, I = integration, E = e2e. Each AC is one Vitest `it` named wit
 | 3 State management | AC-14, AC-18, AC-34, T-INV |
 | 4 Queue management (FIFO) | AC-30…AC-41 |
 | 5 Data consistency | T-INV, AC-12, AC-31 |
-| 6 Edge cases and error handling | AC-4…AC-7, AC-15…AC-17, AC-19, AC-20, AC-50…AC-59 |
-| 7 Session and data isolation | AC-60, AC-64 |
+| 6 Edge cases and error handling | AC-4…AC-7, AC-15…AC-17, AC-19, AC-20, AC-50…AC-59, AC-66, AC-67 |
+| 7 Session and data isolation | AC-60…AC-65 |
 | 8 Code structure | not tested; reviewed against `engineering-plan.md` section 2 |
 | 9 Testing | this plan |
 
 ## 7. Not automated
 
 - TTY prompt appearance (A-22): checked by hand with `./start.sh` in a terminal, since Vitest has no TTY.
-- Running `start.sh` on Java and Dart images: the grader's environment is not available; T-E2E-1 runs on the local Node version and CI should add Node 18.
+- Running `start.sh` in the grader's image (Java + Node + Dart): not available. AC-65 covers the Node 18 minimum.

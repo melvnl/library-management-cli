@@ -1,10 +1,10 @@
-# Ambiguities and Open Decisions
+# Ambiguities and Decisions
 
-Issues found by the `prd-analysis` pass over S1 (the KMPlus brief). Each has options and a recommendation. Until the owner (the candidate) records a decision in section 4, the build follows the **Recommendation** column, and the README lists every recommendation that was applied as an assumption.
+Issues found by the `prd-analysis` pass over S1 (the KMPlus brief). Each has options and a recommendation. All 22 were decided by the owner (the candidate) on 2026-12-13: section 4 records each recommendation next to the decision. **The build follows section 4.** The README lists these decisions under *Design decisions*.
 
 Severity: **Blocking** = two readings produce different output on the grader's run. **Major** = rework or a failed hidden test if wrong. **Minor** = wording or consistency.
 
-Questions marked ✉ are worth sending to the KMPlus contact before the deadline (2026-12-14 14:00 WIB); the rest are ours to decide.
+Questions marked ✉ were candidates for asking KMPlus; the owner decided them instead.
 
 ## 1. Issues
 
@@ -18,7 +18,7 @@ Questions marked ✉ are worth sending to the KMPlus contact before the deadline
 | A-6 | Major | S1-4 `logout` | "Unauthenticated prompt" implies commands need a login, but S1 never says what `list`, `borrow`, `status` etc. do when logged out. | (a) Every command except `login` prints P-01. (b) Allow `list` while logged out. | (a). One rule, no exceptions. |
 | A-7 | Major | S1-4 `login` | `login` while another user is logged in is not covered. | (a) Reject with P-02, session unchanged. (b) Implicitly log out the current user, then log in. | (a). Keeps M-05 tied to the explicit `logout` command and avoids silent session switches. |
 | A-8 | Minor | S1-5.2, S1-6 | S1-6 shows M-10 for `borrow` and `waitlist` on unknown titles, not for `return`. | (a) `return` on an unknown title prints M-10. (b) Print M-16. | (a). Same rule for every title-taking command. |
-| A-9 ✉ | Blocking | S1-4, S1-6 | S1 restricts only `add` to admin. Admin's login prints M-02 and no status block. Unstated: may admin `borrow`, `return`, `waitlist`, `status`? | (a) Admin may do everything a member does, plus `add`. Login prints M-01, M-02 and no status block. (b) Admin is management-only: circulation commands print P-11. | (a). S1 restricts nothing else, so restricting admin further would be an invented rule. `status` still works for admin. |
+| A-9 ✉ | Blocking | S1-4, S1-6 | S1 restricts only `add` to admin. Admin's login prints M-02 and no status block. Unstated: may admin `borrow`, `return`, `waitlist`, `status`? | (a) Admin may do everything a member does, plus `add`. Login prints M-01, M-02 and no status block. (b) Admin is management-only: circulation commands print `Sorry, admin cannot borrow books.` | (a). S1 restricts nothing else, so restricting admin further would be an invented rule. `status` still works for admin. |
 | A-10 | Major | S1-4 | Case sensitivity is unstated for user names (`admin` vs `Admin`), titles (`1984` vs `the great gatsby`) and command words (`LOGIN`). | (a) All exact and case-sensitive; command words lowercase only. (b) Case-insensitive lookups that keep the stored spelling. | (a). Only `admin` (exactly) is admin, so `Admin` cannot gain privilege by spelling. Predictable and simple to test. |
 | A-11 | Major | S1-4 `add`, S1-7.6 | `add` of an existing title is not covered; "library stock" could mean copies. `list` shows one status per title, so one copy per title. | (a) One copy per title; duplicate `add` prints P-04. (b) Track a copy count. | (a). S1-6 `list` format has no room for copies. |
 | A-12 | Major | S1-4 `waitlist` | `waitlist` is defined for a book "currently borrowed by another user". Joining the waitlist of an `available` book is not covered. | (a) Reject with P-06. (b) Accept with position 1. | (a). The user should `borrow` it. |
@@ -48,20 +48,42 @@ Used only where S1 gives no wording. Style follows S1: `Sorry, ...` for refusals
 | P-03 | `Sorry, only admin can add books.` | `add` by a non-admin (E-6) |
 | P-04 | `Sorry, "{title}" is already registered.` | duplicate `add` (A-11) |
 | P-05 | `Sorry, you already borrowed "{title}".` | `borrow` or `waitlist` of a book the user holds (A-13, A-14) |
-| P-06 | `Sorry, "{title}" is available, you can borrow it.` | `waitlist` on an available book (A-12) |
+| P-06 | `"{title}" is available, so you borrowed it right away.` | `waitlist` on an available book: the user borrows it (A-12) |
 | P-07 | `Sorry, you are already on the wait list of "{title}", your position is {n}.` | repeated `waitlist` (A-13) |
 | P-09 | `Sorry, "{command}" is not a valid command.` | unknown command (A-18) |
-| P-10 | `Usage: {command} {argument}` e.g. `Usage: borrow "<book_name>"`, `Usage: list` | missing, extra or empty argument (A-18, A-20) |
-| P-11 | *(only if A-9 = b)* `Sorry, admin cannot borrow books.` | circulation command by admin |
-| P-12 | `Sorry, names must be 1-100 characters without control characters or double quotes.` | invalid name or title (A-5, A-20) |
+| P-10 | `Usage: {command} {argument}` e.g. `Usage: borrow "<book_name>"`, `Usage: list` | missing or empty argument, unclosed opening quote, argument given to a command that takes none (A-5, A-18, A-20) |
+| P-12 | `Sorry, names must be 1-100 characters without control characters.` | invalid name or title (A-20) |
 
 ## 4. Owner decisions
 
-| Issue | Decision | Decided by | Date |
-|---|---|---|---|
-| E-2 | TypeScript on Node.js | candidate | 2026-12-13 |
-| A-1 … A-22 | *pending; build follows recommendations* | | |
+Decided by the candidate on 2026-12-13. "Same" means the decision is the recommendation.
+
+| Issue | Recommendation | Decision |
+|---|---|---|
+| E-2 | TypeScript on Node.js | Same |
+| A-1 | Prompt only when stdin is a TTY; never echo input | Same |
+| A-2 | Ignore blank lines and `#` lines silently | Same |
+| A-3 | Claim lines (M-15) replace the `Hello` greeting, as in S1-6 | Same |
+| A-4 | Reproduce M-03, M-15, M-16 without a final period | Same |
+| A-5 | Quoted text or rest of line; reject titles containing `"` | **Changed.** One rule for every argument: if it starts and ends with `"`, strip exactly that outer pair and keep inner quotes literally (`add "The Book of "Why""` → `The Book of "Why"`); otherwise take the rest of the line as typed. Trim whitespace. Empty, or an opening quote with no closing quote → P-10. Documented convention: titles quoted, user names bare. Recorded in README and `product-requirement.md` section 7. |
+| A-6 | Every command except `login` needs a login (P-01) | Same |
+| A-7 | `login` while logged in is rejected (P-02) | Same |
+| A-8 | `return` on an unknown title prints M-10 | Same |
+| A-9 | Admin may do everything a member does, plus `add`; login prints M-02, no status block | Same |
+| A-10 | Names, titles and command words are exact and case-sensitive | Same |
+| A-11 | One copy per title; duplicate `add` prints P-04 | Same |
+| A-12 | Reject `waitlist` on an available book | **Changed.** The user borrows the book immediately and P-06 prints `"{title}" is available, so you borrowed it right away.` Safe because an available book always has an empty waitlist (INV-3), so no one is skipped. |
+| A-13 | Reject duplicate queue entry (P-07) and queueing for a held book (P-05) | Same |
+| A-14 | `borrow` of a book you hold prints P-05 | Same |
+| A-15 | Compile to ES2022, Node 18 APIs only | **Refined.** Development runs on Node 26; the grader must be able to run on Node ≥ 18. `engines.node` is `>=18`, and the spec transcript is replayed under Node 18 (AC-65). |
+| A-16 | Status rows in catalog order | Same |
+| A-17 | One M-15 line per claimed book, catalog order, then status block | Same |
+| A-18 | P-09 for unknown commands, P-10 for usage errors | Same |
+| A-19 | End of input exits with code 0, no `exit` command | Same |
+| A-20 | Trim; 1-100 characters; reject control and format characters (P-12) | Same |
+| A-21 | `start.sh` sends install/build output to stderr, stdin from `/dev/null` | Same |
+| A-22 | TTY prompt is always `$ ` | Same |
 
 ## 5. Next step
 
-Resolve or accept A-1, A-2, A-9 and A-21 (Blocking). Send A-1 and A-9 to KMPlus if an answer can arrive before 2026-12-14; otherwise record "accepted recommendation" here and list them in the README under *Assumptions*.
+None open. Implementation follows `engineering-plan.md` section 7 from T1.

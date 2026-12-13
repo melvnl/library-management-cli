@@ -35,7 +35,9 @@ npx tsc --noEmit      # type check
 - **One source of truth for state.** Book state (`available` / `borrowed by` / `reserved for`) and per-book waitlists live in `Library`; a user's books and positions are derived, never stored twice.
 - **Layering:** `main → cli → domain`. `domain/` returns outcome unions, never strings, and imports nothing from `cli/`. Authorization (logged in, admin-only `add`) lives in `cli/command-handler.ts`.
 - **Keyed state uses `Map`/`Set`**, never plain objects (user `__proto__` must work).
-- **Node ≥ 18 compatibility.** No runtime dependencies. Don't use APIs newer than Node 18.
+- **Node ≥ 18 compatibility.** No runtime dependencies. Don't use APIs newer than Node 18: local development runs Node 26, so a passing local test does not prove Node 18 works (CI matrix, AC-65).
+- **Argument parsing (A-5):** strip one outer pair of double quotes, keep inner quotes literally (`add "The Book of "Why""` → `The Book of "Why"`).
+- **Decisions are final.** `docs/ambigous.md` section 4 records every owner decision; follow it, don't re-ask.
 
 ## Workflow
 
