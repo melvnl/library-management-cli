@@ -17,7 +17,7 @@ Verifies `product-requirement.md` (E-*) under the decisions in `ambigous.md` (A-
 |---|---|---|---|
 | Unit | `Library`, parser, messages, command-handler with a fresh `Library` | ms | `test/unit/` |
 | Integration | full transcript through `repl` with in-memory input/output streams | ms | `test/integration/` |
-| E2E | spawned `node dist/main.js` and `./start.sh`, stdin piped, stdout compared | seconds | `test/e2e/` |
+| E2E | spawned `node dist/main.js`, and `./start.sh` in a temporary copy of the shipped files (`npm ci` in the working tree would delete the runner's `node_modules`) | seconds | `test/e2e/` |
 
 ## 3. Spec transcript (primary acceptance test)
 
@@ -110,7 +110,7 @@ Method: U = unit, I = integration, E = e2e. Each AC is one Vitest `it` named wit
 | AC-62 | stdin closes mid-session, user logged in | — | exit code 0, no extra output | A-19 | E |
 | AC-63 | `./start.sh` run | install and build happen | stdout contains only app output | A-21 | E |
 | AC-64 | the project directory after a full run | list files | no new data files outside `node_modules/` and `dist/` | E-3, SEC-5 | E |
-| AC-65 | Node 18 runtime | T-E2E-1 replay against `node dist/main.js` | output equals `expected`. Runs in the CI matrix (Node 18, 20, 22, 26) and locally with `npx --yes -p node@18 -- node dist/main.js` | A-15 | E |
+| AC-65 | Node 18 runtime | T-E2E-1 replay against `node dist/main.js` | output equals `expected`. Runs in the CI matrix (Node 18, 20, 22, 24, 26) and locally with `npx --yes -p node@18 -- node dist/main.js` | A-15 | E |
 
 ## 5. Invariant tests (T-INV)
 

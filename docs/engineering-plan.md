@@ -139,7 +139,7 @@ Each task is done test-first and ends with `npm test` green.
 | T5 | `cli/command-handler.ts` | E-6, E-20, A-3, A-6, A-7, A-9 | T-CMD green |
 | T6 | `cli/repl.ts`, `main.ts` | A-1, A-2, A-19, A-22 | T-REPL green |
 | T7 | Spec transcript fixture and replay tests | E-21 | T-SPEC (in-process and spawned) green |
-| T8 | E2E: `start.sh` run, fresh state across runs; `.github/workflows/ci.yml` running `npm test` on Node 18, 20, 22, 26 | E-3, A-15 | T-E2E green; AC-65 passes |
+| T8 | E2E: `start.sh` run, fresh state across runs; `.github/workflows/ci.yml` running typecheck and `npm test` on Node 18, 20, 22, 24, 26 | E-3, A-15 | T-E2E green; AC-65 passes |
 | T9 | README: structure, command syntax (A-5), design decisions from `ambigous.md` section 4, test commands | E-26 | reviewed |
 | T10 | Submission: repo without the S1 PDF, executable bit on `start.sh`, final clean-clone run | E-27, E-28 | in a clean clone, `npm test` is green and T-E2E-1 passes against `./start.sh` |
 
