@@ -25,17 +25,17 @@ src/
     repl.ts                   reads lines, skips blank and `#` lines (A-2), prints TTY-only prompt (A-1), writes output
     parser.ts                 line → Command | ParseError (outer-quote rule A-5, validation A-20)
     commands.ts               Command union: login | logout | add | list | borrow | return | waitlist | status
-    session.ts                logged-in user name or none
-    command-handler.ts        Command + Session → Library call → output lines; owns auth checks (A-6, A-7, E-6)
+    command-handler.ts        input line → parse → Library call → output lines; holds the logged-in user and the auth checks (A-6, A-7, E-6)
     messages.ts               every output string (M-*, P-*) as a function; the only place text lives
   domain/
     library.ts                Library: catalog, book states, waitlists, users; enforces invariants (section 4)
     book.ts                   Book and BookState types
     outcomes.ts               result unions returned by Library methods (no strings)
 test/
-  unit/                       library, parser, command-handler, messages
-  integration/                spec transcript replayed through command-handler + repl in-process
-  e2e/                        spawns the built app and start.sh
+  unit/                       library, parser, command-handler (asserts every M-* / P-* string)
+  integration/                spec transcript replayed through repl in-process
+  e2e/                        spawns the built app (start.sh in T8)
+  support/                    invariant checker, transcript loader
   fixtures/spec-transcript.txt  S1-6 verbatim
 ```
 
@@ -136,7 +136,7 @@ Each task is done test-first and ends with `npm test` green.
 | T2 | `domain/`: `Library` with all operations and outcome types | E-4…E-19, INV-* | unit tests T-LIB, T-INV green |
 | T3 | `cli/parser.ts` | A-5, A-18, A-20 | T-PARSE green |
 | T4 | `cli/messages.ts` | M-*, P-* | T-MSG green; strings match `product-requirement.md` section 4 byte for byte |
-| T5 | `cli/session.ts`, `cli/command-handler.ts` | E-6, E-20, A-3, A-6, A-7, A-9 | T-CMD green |
+| T5 | `cli/command-handler.ts` | E-6, E-20, A-3, A-6, A-7, A-9 | T-CMD green |
 | T6 | `cli/repl.ts`, `main.ts` | A-1, A-2, A-19, A-22 | T-REPL green |
 | T7 | Spec transcript fixture and replay tests | E-21 | T-SPEC (in-process and spawned) green |
 | T8 | E2E: `start.sh` run, fresh state across runs; `.github/workflows/ci.yml` running `npm test` on Node 18, 20, 22, 26 | E-3, A-15 | T-E2E green; AC-65 passes |

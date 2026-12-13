@@ -1,0 +1,98 @@
+$ login admin
+Hello, admin!
+You have access to library management.
+$ list
+No books are registered
+$ add "The Great Gatsby"
+Book "The Great Gatsby" has been added to the library.
+$ add "1984"
+Book "1984" has been added to the library.
+$ logout
+Goodbye, admin!
+
+# ---- Test User 1 (David): Normal Borrowing Flow ----
+$ login David
+Hello, David!
+You don't have any books borrowed yet.
+$ list
+1. The Great Gatsby (available)
+2. 1984 (available)
+$ borrow "1984"
+You borrowed "1984".
+$ list
+1. The Great Gatsby (available)
+2. 1984 (borrowed)
+$ status
+Your borrowed books:
+1. 1984
+$ logout
+Goodbye, David!
+
+# ---- Test User 2 (Emma): Handling Conflicts & Waitlists ----
+$ login Emma
+Hello, Emma!
+You don't have any books borrowed yet.
+$ borrow "1985"
+Sorry, "1985" is not registered.
+$ borrow "1984"
+Sorry, "1984" is currently not available.
+$ waitlist "1985"
+Sorry, "1985" is not registered.
+$ waitlist "1984"
+You are added to the wait list of "1984", your position is 1.
+$ borrow "The Great Gatsby"
+You borrowed "The Great Gatsby".
+$ status
+Your borrowed books:
+1. The Great Gatsby
+Your wait lists:
+1. 1984 - position 1
+$ logout
+Goodbye, Emma!
+
+# ---- Test User 3 (Fiona): Queue Accumulation ----
+$ login Fiona
+Hello, Fiona!
+You don't have any books borrowed yet.
+$ waitlist "1984"
+You are added to the wait list of "1984", your position is 2.
+$ status
+You don't have any books borrowed yet.
+Your wait lists:
+1. 1984 - position 2
+$ logout
+Goodbye, Fiona!
+
+# ---- Returning & Dynamic Resolution Verification ----
+$ login David
+Hello, David!
+Your borrowed books:
+1. 1984
+$ return "1984"
+You returned "1984".
+$ list
+1. The Great Gatsby (borrowed)
+2. 1984 (borrowed)
+$ logout
+Goodbye, David!
+
+# ---- Waitlist Claim Interception ----
+$ login Emma
+You got the book "1984" from your waitlist
+Your borrowed books:
+1. The Great Gatsby
+2. 1984
+$ logout
+Goodbye, Emma!
+
+# ---- Queue Shifting Verification ----
+$ login Fiona
+Hello, Fiona!
+You don't have any books borrowed yet.
+Your wait lists:
+1. 1984 - position 1
+$ list
+1. The Great Gatsby (borrowed)
+2. 1984 (borrowed)
+$ return "The Great Gatsby"
+Sorry, you didn't borrow "The Great Gatsby"
