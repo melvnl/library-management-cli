@@ -1,0 +1,11 @@
+{
+  "commands": {
+    "typecheck": {
+      "run": "npx --no-install tsc --noEmit -p tsconfig.json",
+      "files": ["src/**/*.ts", "test/**/*.ts"],
+      "timeout": 60
+    },
+    "verify": "npm test --silent"
+  },
+  "auto_detect": true
+}
